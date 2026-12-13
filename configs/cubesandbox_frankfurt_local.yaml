@@ -1,0 +1,41 @@
+# Local loopback configuration for self-hosted CubeSandbox v0.8.0 (e.g. Frankfurt CVM)
+# Runs directly on the CubeSandbox host via 127.0.0.1:3000 (CubeAPI) & 127.0.0.1:80 (CubeProxy)
+# without opening any public firewall ports.
+backend: cubesandbox
+cubesandbox:
+  api_url: "http://127.0.0.1:3000"
+  proxy_node_ip: "127.0.0.1"
+  proxy_port_http: 80
+  sandbox_domain: "cube.app"
+  envd_username: "root"
+  fallback_control_ttl_seconds: 3600
+  pause_settle_wait: true
+  verify_tls: false
+
+trials: 3
+workloads:
+  - w1
+  - w2a
+  - w2b
+
+contract:
+  condition: ingress_start_end_silence
+  idle_window_t_seconds: 30.0
+  max_post_resume_probe_t_ratio: 0.55
+
+injector:
+  # Use `gated_api` for systematic Δt × k sampling, or `boundary_arrival` for T ± ε sweeper races
+  submode: gated_api
+  sleep_durations_dt_seconds: [10.0, 60.0, 180.0]
+  target_cycles_k: 3
+  boundary_offsets_seconds: [-1.0, 0.0, 1.0]
+  wake_via_http_preview: false
+  delete_while_paused: true
+
+think_delay:
+  mode: bimodal_agent
+  short_prob: 0.35
+  short_range: [5.0, 12.0]
+  long_range: [40.0, 75.0]
+
+tls_check_url: "https://pypi.org/simple/"

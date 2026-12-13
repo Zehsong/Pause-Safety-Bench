@@ -1,0 +1,64 @@
+# Frankfurt CubeSandbox v0.8.0 — Phase 3 Stock Unmodified Official PyPI `mcp==1.26.0` Validation (`W5`)
+#
+# Execution sequence on Frankfurt CVM:
+# 1. Bake template with pinned `mcp==1.26.0` (from existing p2 template or `base`):
+#      pause-bench bake-template --config configs/cubesandbox_frankfurt_w5_t65.yaml --name pause-bench-p3
+#      export CUBE_TEMPLATE_ID=<printed_snapshot_id>
+# 2. Gate 0 — 1-trial Always-On (`autopause=off`) smoke test (asserts protocolVersion == "2025-11-25",
+#    accepted subscription on 6 exact child URIs, 6/6 ordered event IDs on standalone GET stream,
+#    3/3 SDK tool calls, and 3 ordered host checkpoint commits):
+#      pause-bench run --config configs/cubesandbox_frankfurt_w5_t65.yaml \
+#        --cohorts control --trials 1 --output-dir runs/frankfurt_p3_w5_always_on_smoke
+# 3. Formal 3-cohort n=10 campaign (`control`, `in_the_wild`, `injector`):
+#      pause-bench run --config configs/cubesandbox_frankfurt_w5_t65.yaml \
+#        --trials 10 --output-dir runs/frankfurt_p3_formal_w5_t65
+# 4. Conditional isolated single-sandbox check (only if sibling-cohort IP reuse matters to interpreting W5):
+#      pause-bench run --config configs/cubesandbox_frankfurt_w5_t65.yaml \
+#        --cohorts in_the_wild --trials 5 --output-dir runs/frankfurt_p3_w5_isolated_wild
+backend: cubesandbox
+cubesandbox:
+  api_url: "http://127.0.0.1:3000"
+  proxy_node_ip: "127.0.0.1"
+  proxy_port_http: 80
+  sandbox_domain: "cube.app"
+  default_template_id: "base"   # Override via `export CUBE_TEMPLATE_ID=<baked_p3_template_id>`
+  envd_username: "root"
+  fallback_control_ttl_seconds: 3600
+  pause_settle_wait: true
+  verify_tls: false
+  network_allow_out: ["0.0.0.0/0"]
+
+peer_hub:
+  enabled: true
+  bind_host: "0.0.0.0"
+  announce_host: "auto"
+  idle_timeout_seconds: 3600.0  # > 1800s so McpSdkHostServer / HostPeerHub never drops idle streams during Δt
+
+trials: 10
+workloads:
+  - w5_unmodified_mcp_sdk
+
+w5:
+  primary_deadline_seconds: 0.5
+  followup_window_seconds: 2.0  # Total 2.5s > 1.0s SDK DEFAULT_RECONNECTION_DELAY_MS
+
+contract:
+  condition: ingress_start_end_silence
+  idle_window_t_seconds: 65.0
+  max_post_resume_probe_t_ratio: 0.50
+
+injector:
+  submode: gated_api
+  sleep_durations_dt_seconds: [10.0, 60.0, 180.0]
+  target_cycles_k: 3
+  boundary_offsets_seconds: [-1.0, 0.0, 1.0]
+  wake_via_http_preview: false
+  delete_while_paused: true
+
+think_delay:
+  # All idle gaps in [78s, 95s] strictly exceed both T=65s and CubeSandbox's 60s post-resume cooldown
+  mode: uniform
+  min_seconds: 78.0
+  max_seconds: 95.0
+
+tls_check_url: "https://pypi.org/simple/"

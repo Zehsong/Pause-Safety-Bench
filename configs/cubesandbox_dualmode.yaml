@@ -1,0 +1,36 @@
+# Dual-mode Tencent Cloud CubeSandbox / E2B-compatible configuration.
+# - Managed Cloud mode: leave CUBE_PROXY_NODE_IP unset; set CUBE_API_URL, CUBE_API_KEY, CUBE_SANDBOX_DOMAIN.
+# - Self-Hosted CubeProxy mode: set CUBE_PROXY_NODE_IP (and optional CUBE_PROXY_PORT_HTTP, CUBE_SANDBOX_DOMAIN)
+#   to connect directly to CubeProxy while injecting `Host: <port>-<sandbox_id>.<domain>`.
+backend: cubesandbox
+cubesandbox:
+  fallback_control_ttl_seconds: 3600
+  verify_tls: true
+
+trials: 5
+workloads:
+  - w1
+  - w2a
+  - w2b
+
+contract:
+  condition: ingress_start_end_silence
+  idle_window_t_seconds: 60.0
+  max_post_resume_probe_t_ratio: 0.55
+
+injector:
+  # Switch between `gated_api` (systematic Δt × k) and `boundary_arrival` (T ± ε sweeper races)
+  submode: gated_api
+  sleep_durations_dt_seconds: [15.0, 120.0, 600.0]
+  target_cycles_k: 3
+  boundary_offsets_seconds: [-1.0, 0.0, 1.0]
+  wake_via_http_preview: false
+  delete_while_paused: true
+
+think_delay:
+  mode: bimodal_agent
+  short_prob: 0.35
+  short_range: [10.0, 25.0]
+  long_range: [75.0, 150.0]
+
+tls_check_url: "https://pypi.org/simple/"

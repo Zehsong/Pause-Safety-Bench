@@ -1,0 +1,29 @@
+# Strictly for harness self-calibration & oracle verification (NOT cloud empirical bug counts)
+backend: local_docker
+local_docker:
+  image: pause-bench-calib:latest
+  pause_mechanism: cgroup_freeze
+
+trials: 1
+workloads:
+  - w1
+  - w2a
+  - w2b
+
+contract:
+  condition: ingress_start_end_silence
+  idle_window_t_seconds: 3.0
+  max_post_resume_probe_t_ratio: 0.55
+
+injector:
+  submode: gated_api
+  sleep_durations_dt_seconds: [1.5, 2.5]
+  target_cycles_k: 2
+  wake_via_http_preview: false
+  delete_while_paused: true
+
+think_delay:
+  mode: fixed
+  fixed_seconds: 4.2
+
+tls_check_url: "https://pypi.org/simple/"

@@ -1,0 +1,84 @@
+# Frankfurt CubeSandbox v0.8.0 — Phase 4 `W6` 2-Pilot Validation Gate (`T = 30s`)
+# Stock `papermill` (`nbclient` local kernel execution) running the unmodified official
+# `scikit-learn 1.9.1` example notebook `plot_select_from_model_diabetes.ipynb`
+# (upstream SHA-256: a420710e750f11d8f5fd72acf6483ca5c04ed02e13a1e4f74a69eb17486be6c0,
+#  cleared-input SHA-256: bf65613291410fb4130776195467bbe8030f421206dace22a487925cad59a4b2).
+#
+# Execution sequence on Frankfurt CVM (2-Pilot Gate BEFORE any formal campaign):
+# 1. Bake clean lightweight W6 template from clean base `tpl-cd11e1a3760a48298df1b335` (NO Playwright/Chromium!):
+#      .venv/bin/pause-bench bake-template \
+#        --config configs/cubesandbox_frankfurt_w6_pilot_t30.yaml \
+#        --base-template tpl-cd11e1a3760a48298df1b335 \
+#        --workloads w6 \
+#        --name pause-bench-p4-w6
+#      export CUBE_TEMPLATE_ID=<printed_snapshot_id>
+#
+# 2. Pre-flight check (`df -h /` comfortably under 2G quota, `scikit-learn==1.9.1`, `python3` kernelspec):
+#      .venv/bin/pause-bench check-env \
+#        --config configs/cubesandbox_frankfurt_w6_pilot_t30.yaml \
+#        --workloads w6
+#
+# 3. Pilot 1 — Always-On (`autopause=False`, `timeout=-1`):
+#      .venv/bin/pause-bench run \
+#        --config configs/cubesandbox_frankfurt_w6_pilot_t30.yaml \
+#        --cohorts control --trials 1 \
+#        --output-dir runs/frankfurt_p4_w6_pilot1_control
+#
+# 4. Pilot 2 — Native Autopause (`autopause=True`, `idle_timeout=30s`, caller budget `180s`):
+#      .venv/bin/pause-bench run \
+#        --config configs/cubesandbox_frankfurt_w6_pilot_t30.yaml \
+#        --cohorts in_the_wild --trials 1 \
+#        --output-dir runs/frankfurt_p4_w6_pilot2_wild_t30
+#
+# (Or run Pilot 1 + Pilot 2 side-by-side with direct differential Control ① comparison in one report:
+#      .venv/bin/pause-bench run \
+#        --config configs/cubesandbox_frankfurt_w6_pilot_t30.yaml \
+#        --cohorts control,in_the_wild --trials 1 \
+#        --output-dir runs/frankfurt_p4_w6_pilots_t30)
+backend: cubesandbox
+cubesandbox:
+  api_url: "http://127.0.0.1:3000"
+  proxy_node_ip: "127.0.0.1"
+  proxy_port_http: 80
+  sandbox_domain: "cube.app"
+  default_template_id: "tpl-cd11e1a3760a48298df1b335"  # Clean Frankfurt base template (NO Chromium); override via CUBE_TEMPLATE_ID after bake-template
+  envd_username: "root"
+  fallback_control_ttl_seconds: 3600
+  pause_settle_wait: true
+  verify_tls: false
+  network_allow_out: ["0.0.0.0/0"]
+
+peer_hub:
+  # Used strictly at Turn 0 & post-run for non-intrusive `/whoami` Host CNI IP recording (0 traffic during papermill!)
+  enabled: true
+  bind_host: "0.0.0.0"
+  announce_host: "auto"
+  idle_timeout_seconds: 3600.0
+
+trials: 1
+cohorts:
+  - control
+  - in_the_wild
+
+workloads:
+  - w6_papermill_sklearn_report
+
+w6:
+  caller_timeout_seconds: 180.0          # Cleanly exceeds both T=30s and ~54-77s runtime
+  poll_interval_seconds: 2.0             # Out-of-band GET /sandboxes/{id} poll (`get_info_refreshes_idle=False`)
+  post_wake_settle_timeout_seconds: 90.0
+
+contract:
+  condition: ingress_start_end_silence
+  idle_window_t_seconds: 30.0
+  max_post_resume_probe_t_ratio: 0.50
+
+injector:
+  submode: gated_api
+  sleep_durations_dt_seconds: [10.0]
+  target_cycles_k: 1
+  boundary_offsets_seconds: [-1.0, 0.0, 1.0]
+  wake_via_http_preview: false
+  delete_while_paused: false
+
+tls_check_url: "https://pypi.org/simple/"

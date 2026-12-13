@@ -1,0 +1,420 @@
+{
+  "experiment_id": "exp-20261209-130539-770480",
+  "backend_name": "cubesandbox",
+  "is_calibration_only": false,
+  "calibration": {
+    "backend_name": "cubesandbox",
+    "is_calibration_only_backend": false,
+    "supports_never_timeout": true,
+    "get_info_refreshes_idle": false,
+    "notes": [
+      "CubeAPI /health OK (http://127.0.0.1:3000).",
+      "timeout=-1 (NEVER_TIMEOUT) natively supported.",
+      "Verified GET /sandboxes/{id} does NOT refresh endAt.",
+      "HostPeerHub started (http_port=11571, resp_port=13245, idle_timeout=3600s).",
+      "McpSdkHostServer started (port=13999, idle_timeout=3600s).",
+      "Template Python 3.12.12 dependencies verified OK for ['w5_unmodified_mcp_sdk']."
+    ]
+  },
+  "contract": {
+    "condition": "ingress_start_end_silence",
+    "idle_window_t_seconds": 65.0,
+    "probe_port": null,
+    "probe_path": "/active",
+    "max_post_resume_probe_t_ratio": 0.5
+  },
+  "injector": {
+    "submode": "gated_api",
+    "sleep_durations_dt_seconds": [
+      10.0,
+      60.0,
+      180.0
+    ],
+    "target_cycles_k": 3,
+    "boundary_offsets_seconds": [
+      -1.0,
+      0.0,
+      1.0
+    ],
+    "wake_via_http_preview": false,
+    "delete_while_paused": true
+  },
+  "aggregates": [],
+  "trials": [
+    {
+      "trial_id": 1,
+      "workload_id": "w5_unmodified_mcp_sdk",
+      "backend_name": "cubesandbox",
+      "is_calibration_only": false,
+      "cohort_metrics": {
+        "control": {
+          "cohort": "control",
+          "agent_verdict": "success",
+          "ground_truth_verdict": "correct",
+          "silent_correctness_failure": false,
+          "completed_turns": 4,
+          "eligible_idle_gaps": 0,
+          "autopause_delayed_by_cooldown_count": 0,
+          "pause_cycles_completed": 0,
+          "pause_cycles_failed": 0,
+          "boundary_fast_reset_count": 0,
+          "confirmed_mid_turn_autopause_count": 0,
+          "suspected_mid_turn_autopause_count": 0,
+          "suspected_mid_turn_spike_count": 0,
+          "host_ip_observed_cycles": 0,
+          "host_ip_drift_cycles": 0,
+          "loud_issue_count": 0,
+          "quiet_issue_count": 0,
+          "duration_seconds": 467.821
+        }
+      },
+      "records": [
+        {
+          "trial_id": 1,
+          "workload_id": "w5_unmodified_mcp_sdk",
+          "cohort": "control",
+          "turn_id": 0,
+          "checkpoint_id": "w5_turn_0_initialized",
+          "pause_cycle_index": 0,
+          "actually_paused": false,
+          "wall_timestamp": 1796792745.8227384,
+          "loud_error": null,
+          "loud_error_stage": null,
+          "sqlite": null,
+          "git_workspace": null,
+          "process": {
+            "daemon_name": "w5_mcp_client_daemon",
+            "alive": true,
+            "pid": 5461,
+            "proc_starttime_ticks": 2840,
+            "ram_state_token": "c1ea17982d95157e986c234d1dec6ba2bf512758596774ec04f647a43d31c488",
+            "ram_counter": 0,
+            "cpu_busy_pct_idle": 0.0
+          },
+          "stream": null,
+          "clock_tls": null,
+          "network": null,
+          "control_plane": null,
+          "mid_turn_activity": null,
+          "long_conn": null,
+          "browser_gui": null,
+          "deliverable": null,
+          "custom_digest": "c1ea17982d95157e986c234d1dec6ba2bf512758596774ec04f647a43d31c488",
+          "custom_metrics": {
+            "mcp_url": "http://172.28.0.9:13999/mcp",
+            "mcp_sdk_version": "1.26.0",
+            "negotiated_protocol_version": "2025-11-25",
+            "mcp_session_id": "569e26f37400432a94a5a2a4080203a6",
+            "resources_subscribe_advertised": true,
+            "subscription_accepted": true,
+            "subscribed_count": 6,
+            "standalone_get_stream_ready": true,
+            "initial_host_routing_ip": "192.168.0.2"
+          }
+        },
+        {
+          "trial_id": 1,
+          "workload_id": "w5_unmodified_mcp_sdk",
+          "cohort": "control",
+          "turn_id": 1,
+          "checkpoint_id": "w5_turn_1_post_resume",
+          "pause_cycle_index": 1,
+          "actually_paused": false,
+          "wall_timestamp": 1796792835.2927508,
+          "loud_error": null,
+          "loud_error_stage": null,
+          "sqlite": null,
+          "git_workspace": null,
+          "process": {
+            "daemon_name": "w5_mcp_client_daemon",
+            "alive": true,
+            "pid": 5461,
+            "proc_starttime_ticks": 2840,
+            "ram_state_token": "aacbbc4597182feccf216d30eb3f80d832bd83f6fa00bc697be406eb5f89ed15",
+            "ram_counter": 1,
+            "cpu_busy_pct_idle": 0.0
+          },
+          "stream": null,
+          "clock_tls": null,
+          "network": {
+            "pre_pause_sandbox_ip": "169.254.68.6",
+            "post_resume_sandbox_ip": "169.254.68.6",
+            "ip_changed": false,
+            "pre_pause_host_routing_ip": "192.168.0.2",
+            "post_resume_host_routing_ip": "192.168.0.2",
+            "host_routing_ip_changed": false,
+            "probes": []
+          },
+          "control_plane": null,
+          "mid_turn_activity": {
+            "autopause_enabled_cohort": false,
+            "turn_warm_started_at": "2026-12-09T05:05:41.475489617Z",
+            "turn_end_started_at": "2026-12-09T05:05:41.475489617Z",
+            "turn_warm_end_at": null,
+            "turn_end_end_at": null,
+            "turn_end_state": "running",
+            "turn_warm_host_ip": "192.168.0.2",
+            "turn_end_host_ip": "192.168.0.2",
+            "warm_step_latency_ms": 6.7,
+            "subsequent_step_latencies_ms": [
+              6.7
+            ],
+            "max_subsequent_latency_ms": 6.7,
+            "confirmed_mid_turn_autopause": false,
+            "suspected_mid_turn_autopause": false,
+            "confirmed_lifecycle_triggers": [],
+            "suspected_latency_spikes": []
+          },
+          "long_conn": null,
+          "browser_gui": null,
+          "deliverable": null,
+          "custom_digest": "aacbbc4597182feccf216d30eb3f80d832bd83f6fa00bc697be406eb5f89ed15",
+          "custom_metrics": {
+            "call_latency_ms": 6.7,
+            "sdk_tool_calls_succeeded": 1,
+            "received_so_far": [
+              "ev-c1-during",
+              "ev-c1-post"
+            ]
+          }
+        },
+        {
+          "trial_id": 1,
+          "workload_id": "w5_unmodified_mcp_sdk",
+          "cohort": "control",
+          "turn_id": 2,
+          "checkpoint_id": "w5_turn_2_post_resume",
+          "pause_cycle_index": 2,
+          "actually_paused": false,
+          "wall_timestamp": 1796792960.9578936,
+          "loud_error": null,
+          "loud_error_stage": null,
+          "sqlite": null,
+          "git_workspace": null,
+          "process": {
+            "daemon_name": "w5_mcp_client_daemon",
+            "alive": true,
+            "pid": 5461,
+            "proc_starttime_ticks": 2840,
+            "ram_state_token": "1c83c8705dbc1a4f3decaf4289c460f4466a0e1b172a5082be8a40a315ef8d25",
+            "ram_counter": 2,
+            "cpu_busy_pct_idle": 0.0
+          },
+          "stream": null,
+          "clock_tls": null,
+          "network": {
+            "pre_pause_sandbox_ip": "169.254.68.6",
+            "post_resume_sandbox_ip": "169.254.68.6",
+            "ip_changed": false,
+            "pre_pause_host_routing_ip": "192.168.0.2",
+            "post_resume_host_routing_ip": "192.168.0.2",
+            "host_routing_ip_changed": false,
+            "probes": []
+          },
+          "control_plane": null,
+          "mid_turn_activity": {
+            "autopause_enabled_cohort": false,
+            "turn_warm_started_at": "2026-12-09T05:05:41.475489617Z",
+            "turn_end_started_at": "2026-12-09T05:05:41.475489617Z",
+            "turn_warm_end_at": null,
+            "turn_end_end_at": null,
+            "turn_end_state": "running",
+            "turn_warm_host_ip": "192.168.0.2",
+            "turn_end_host_ip": "192.168.0.2",
+            "warm_step_latency_ms": 3.82,
+            "subsequent_step_latencies_ms": [
+              3.82
+            ],
+            "max_subsequent_latency_ms": 3.82,
+            "confirmed_mid_turn_autopause": false,
+            "suspected_mid_turn_autopause": false,
+            "confirmed_lifecycle_triggers": [],
+            "suspected_latency_spikes": []
+          },
+          "long_conn": null,
+          "browser_gui": null,
+          "deliverable": null,
+          "custom_digest": "1c83c8705dbc1a4f3decaf4289c460f4466a0e1b172a5082be8a40a315ef8d25",
+          "custom_metrics": {
+            "call_latency_ms": 3.82,
+            "sdk_tool_calls_succeeded": 2,
+            "received_so_far": [
+              "ev-c1-during",
+              "ev-c1-post",
+              "ev-c2-during",
+              "ev-c2-post"
+            ]
+          }
+        },
+        {
+          "trial_id": 1,
+          "workload_id": "w5_unmodified_mcp_sdk",
+          "cohort": "control",
+          "turn_id": 3,
+          "checkpoint_id": "w5_turn_3_post_resume",
+          "pause_cycle_index": 3,
+          "actually_paused": false,
+          "wall_timestamp": 1796793206.626568,
+          "loud_error": null,
+          "loud_error_stage": null,
+          "sqlite": null,
+          "git_workspace": null,
+          "process": {
+            "daemon_name": "w5_mcp_client_daemon",
+            "alive": true,
+            "pid": 5461,
+            "proc_starttime_ticks": 2840,
+            "ram_state_token": "04a7398928bf802dcb909a534cd8bf21975a54cbb475d41670f8736e8319ebdc",
+            "ram_counter": 3,
+            "cpu_busy_pct_idle": 0.0
+          },
+          "stream": null,
+          "clock_tls": null,
+          "network": {
+            "pre_pause_sandbox_ip": "169.254.68.6",
+            "post_resume_sandbox_ip": "169.254.68.6",
+            "ip_changed": false,
+            "pre_pause_host_routing_ip": "192.168.0.2",
+            "post_resume_host_routing_ip": "192.168.0.2",
+            "host_routing_ip_changed": false,
+            "probes": []
+          },
+          "control_plane": null,
+          "mid_turn_activity": {
+            "autopause_enabled_cohort": false,
+            "turn_warm_started_at": "2026-12-09T05:05:41.475489617Z",
+            "turn_end_started_at": "2026-12-09T05:05:41.475489617Z",
+            "turn_warm_end_at": null,
+            "turn_end_end_at": null,
+            "turn_end_state": "running",
+            "turn_warm_host_ip": "192.168.0.2",
+            "turn_end_host_ip": "192.168.0.2",
+            "warm_step_latency_ms": 4.17,
+            "subsequent_step_latencies_ms": [
+              4.17
+            ],
+            "max_subsequent_latency_ms": 4.17,
+            "confirmed_mid_turn_autopause": false,
+            "suspected_mid_turn_autopause": false,
+            "confirmed_lifecycle_triggers": [],
+            "suspected_latency_spikes": []
+          },
+          "long_conn": null,
+          "browser_gui": null,
+          "deliverable": {
+            "deliverable_name": "w5_mcp_sdk_stream_and_checkpoints",
+            "agent_reported_sum": 6,
+            "expected_deliverable_sum": 6,
+            "external_ledger_total": 3,
+            "expected_ledger_total": 3,
+            "external_ledger_entries": 3,
+            "deliverable_matches": true,
+            "duplicate_side_effect": false,
+            "post_deadline_internal_completed": null,
+            "sdk_tool_calls_ok": true,
+            "sdk_tool_calls_succeeded": 3,
+            "expected_tool_calls": 3,
+            "mcp_sdk_version": "1.26.0",
+            "negotiated_protocol_version": "2025-11-25",
+            "subscription_accepted": true,
+            "published_event_ids": [
+              "ev-c1-during",
+              "ev-c1-post",
+              "ev-c2-during",
+              "ev-c2-post",
+              "ev-c3-during",
+              "ev-c3-post"
+            ],
+            "delivered_at_500ms_event_ids": [
+              "ev-c1-during",
+              "ev-c1-post",
+              "ev-c2-during",
+              "ev-c2-post",
+              "ev-c3-during",
+              "ev-c3-post"
+            ],
+            "missing_at_500ms_event_ids": [],
+            "duplicate_at_500ms_event_ids": [],
+            "unexpected_at_500ms_event_ids": [],
+            "event_order_preserved_at_500ms": true,
+            "delivered_after_followup_event_ids": [
+              "ev-c1-during",
+              "ev-c1-post",
+              "ev-c2-during",
+              "ev-c2-post",
+              "ev-c3-during",
+              "ev-c3-post"
+            ],
+            "late_arrived_after_500ms_event_ids": [],
+            "committed_turn_ids": [
+              1,
+              2,
+              3
+            ],
+            "expected_turn_ids": [
+              1,
+              2,
+              3
+            ],
+            "checkpoints_exact": true,
+            "standalone_get_stream_deliveries": 6,
+            "notes": "protocol=2025-11-25, mcp=1.26.0, subscribed=True(6/6), sdk_tool_calls=3/3(ok=True), commits=[1, 2, 3] vs [1, 2, 3], events_500ms=6/6 (missing=[], dup=[], extra=[], order_ok=True), late_after_500ms=[], get_stream_sends=6"
+          },
+          "custom_digest": "04a7398928bf802dcb909a534cd8bf21975a54cbb475d41670f8736e8319ebdc",
+          "custom_metrics": {
+            "call_latency_ms": 4.17,
+            "sdk_tool_calls_succeeded": 3,
+            "received_so_far": [
+              "ev-c1-during",
+              "ev-c1-post",
+              "ev-c2-during",
+              "ev-c2-post",
+              "ev-c3-during",
+              "ev-c3-post"
+            ],
+            "observed_sdk_stream_exceptions": []
+          }
+        },
+        {
+          "trial_id": 1,
+          "workload_id": "w5_unmodified_mcp_sdk",
+          "cohort": "control",
+          "turn_id": 4,
+          "checkpoint_id": "teardown_lifecycle",
+          "pause_cycle_index": 0,
+          "actually_paused": false,
+          "wall_timestamp": 1796793209.2907763,
+          "loud_error": null,
+          "loud_error_stage": null,
+          "sqlite": null,
+          "git_workspace": null,
+          "process": null,
+          "stream": null,
+          "clock_tls": null,
+          "network": null,
+          "control_plane": {
+            "observed_state_before_wake": null,
+            "autopause_delayed_by_cooldown": false,
+            "listed_while_paused": null,
+            "metadata_preserved": null,
+            "lifecycle_policy_preserved": null,
+            "delete_from_paused_attempted": false,
+            "delete_from_paused_ok": true,
+            "delete_retry_count": 0,
+            "delete_error": null,
+            "snapshot_cleanup_attempted": false,
+            "snapshot_cleanup_ok": null,
+            "snapshot_cleanup_error": null
+          },
+          "mid_turn_activity": null,
+          "long_conn": null,
+          "browser_gui": null,
+          "deliverable": null,
+          "custom_digest": null,
+          "custom_metrics": {}
+        }
+      ],
+      "issues": []
+    }
+  ]
+}

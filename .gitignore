@@ -1,0 +1,17 @@
+# Virtual environments & build artifacts
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Test & tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+
+# Local scratch runs (curated Frankfurt empirical runs live under results/)
+runs/

@@ -1,0 +1,47 @@
+# Frankfurt CubeSandbox v0.8.0 — Phase 2 Cooldown-Free Boundary Arrival Profile (T = 65s)
+# Because T=65s > 60s cooldown, every T ± 1s boundary arrival naturally exits the prior resume's
+# 60s cooldown window, isolating pure CLM sweeper.go boundary & active-turn ambush races.
+backend: cubesandbox
+cubesandbox:
+  api_url: "http://127.0.0.1:3000"
+  proxy_node_ip: "127.0.0.1"
+  proxy_port_http: 80
+  sandbox_domain: "cube.app"
+  default_template_id: "base"   # Replace with baked snapshotID or export CUBE_TEMPLATE_ID
+  envd_username: "root"
+  fallback_control_ttl_seconds: 3600
+  pause_settle_wait: true
+  verify_tls: false
+
+peer_hub:
+  enabled: true
+  bind_host: "0.0.0.0"
+  announce_host: "auto"
+  idle_timeout_seconds: 3600.0
+
+trials: 10
+workloads:
+  - w1
+  - w2a
+  - w4
+  - w3
+
+contract:
+  condition: ingress_start_end_silence
+  idle_window_t_seconds: 65.0
+  max_post_resume_probe_t_ratio: 0.50
+
+injector:
+  submode: boundary_arrival
+  sleep_durations_dt_seconds: [10.0, 60.0, 180.0]
+  target_cycles_k: 3
+  boundary_offsets_seconds: [-1.0, 0.0, 1.0]
+  wake_via_http_preview: false
+  delete_while_paused: false
+
+think_delay:
+  mode: uniform
+  min_seconds: 78.0
+  max_seconds: 95.0
+
+tls_check_url: "https://pypi.org/simple/"

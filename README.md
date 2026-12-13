@@ -1,18 +1,14 @@
 # pause-safety-bench
 
-Cloud sandboxes for AI agents often pause idle microVMs or containers to save compute and wake them up when the next request arrives. `pause-safety-bench` tests what happens to stateful agent tasks across those pauses—specifically whether a task can finish with `HTTP 200` or exit code `0` while silently producing the wrong outcome (such as committing an external action twice or dropping server notifications).
+Cloud sandboxes for AI agents often pause idle microVMs or containers to save compute and wake them up when the next request arrives. `pause-safety-bench` tests what happens to stateful agent tasks across those pauses. Specifically, it checks whether a task can finish with `HTTP 200` or exit code `0` while silently producing the wrong outcome (such as committing an external action twice or dropping server notifications).
 
-This repository contains the full evaluation harness, workload suite, test suite, and all 336 raw execution traces collected on self-hosted **CubeSandbox v0.8.0** (`results/`).
+This repository contains the evaluation harness, workload suite, test suite, and all 336 raw execution traces collected on self-hosted CubeSandbox v0.8.0 (`results/`).
 
-## Key findings on CubeSandbox v0.8.0
+## Findings on CubeSandbox v0.8.0
 
-Across 336 live runs (111 always-on controls and 225 autopause runs; 1,546 checkpoints) on `2 vCPU / 1920 MiB RAM` microVMs:
+Across 336 live runs (111 always-on controls and 225 autopause runs; 1,546 checkpoints) on `2 vCPU / 1920 MiB RAM` microVMs, all 111 always-on controls and all 60 true-idle runs of local coding (`w1`), in-memory notebooks (`w2a`), and a two-tab browser (`w3`) passed with zero errors.
 
-- Local state survived true-idle pauses: all 60/60 runs of local coding (`w1`), in-memory notebooks (`w2a`), and a two-tab browser (`w3`) passed with zero errors, matching the 111/111 always-on control runs.
-- External state and retried long tasks broke silently: across all 225 autopause runs, 179 passed ordinary final-success checks yet **76** delivered the wrong result (including **45 of 63** failed native autopause runs). Retrying a timed-out 40.5s job caused 10/10 duplicate writes (`200` instead of `100`). An unmodified official `mcp==1.26.0` Python client completed 30/30 tool calls with zero SDK errors while receiving 1/60 expected notifications (and 0/30 in a 5-run single-VM follow-up with zero host IP changes, vs. 66/66 when always on).
-- Requests arriving near the idle threshold raced with autopause: sending normal requests within ±1s of the 65s timeout (with zero manual `pause()` calls) caused failures in 18/20 `w1` and `w2a` runs, compared with 0/20 under regular native timing.
-
----
+Failures showed up whenever a workload crossed the sandbox boundary or collided with the idle timer. Out of 225 autopause runs, 179 passed ordinary final-success checks yet 76 delivered the wrong result (including 45 of 63 failed native autopause runs). Retrying a timed-out 40.5s job caused 10/10 duplicate writes (`200` instead of `100`). An unmodified official `mcp==1.26.0` Python client completed 30/30 tool calls with zero SDK errors while receiving 1/60 expected notifications (and 0/30 in a 5-run single-VM follow-up with zero host IP changes, vs. 66/66 when always on). Sending normal requests within ±1s of the 65s idle timeout (with zero manual `pause()` calls) also caused failures in 18/20 `w1` and `w2a` runs, compared with 0/20 under regular native timing.
 
 ## How it works
 
@@ -30,14 +26,7 @@ During every idle wait and pause window, the harness blocks all traffic into the
 
 ### Two verdicts per run
 
-Ordinary tests stop at exit codes or `HTTP 200`. Here, every trial records two independent verdicts:
-
-1. **Client verdict (`agent_verdict`)**: what the caller or SDK observed (`success`, `retried_success`, `timeout`, or `error`).
-2. **External ground truth (`ground_truth_verdict`)**: checked outside the sandbox by host-side servers (`HostPeerHub` and `McpSdkHostServer`) or by diffing state snapshots against the always-on control (`correct` or `wrong`). These external servers never alert the sandbox or replay missing events.
-
-A run is counted as a **silent correctness failure** only when the client reports `success` or `retried_success` while the external check shows the deliverable is wrong.
-
----
+Ordinary tests stop at exit codes or `HTTP 200`. Every trial here records two separate verdicts: `agent_verdict` tracks what the caller or SDK saw (`success`, `retried_success`, `timeout`, or `error`), while `ground_truth_verdict` (`correct` or `wrong`) is checked outside the sandbox by host-side servers (`HostPeerHub` and `McpSdkHostServer`) or by diffing state snapshots against the always-on control. Those host-side servers never alert the sandbox or replay missing events. A run counts as a silent correctness failure only when `agent_verdict` is `success` or `retried_success` while `ground_truth_verdict` is `wrong`.
 
 ## Workloads
 
@@ -54,8 +43,6 @@ All workloads are self-contained (external servers and browser pages run locally
 | `w5_unmodified_mcp_sdk` | `w5` | Unmodified official `mcp==1.26.0` Python SDK (`Streamable HTTP`) calling 3 tools on `POST /mcp` while subscribed to 6 notifications on `GET /mcp`. | Host commits equal `[1, 2, 3]` and all 6 ordered notification IDs arrive within `500 ms` (with a `2,000 ms` follow-up window for late arrivals). |
 | `w1_rollback` | `w1r` | Snapshot/rollback test: save snapshot `S1`, pause/resume, mutate files and DB, then call `POST /rollback` to `S1`. | Rollback API success, exact state restoration to `S1`, and snapshot cleanup without leaked disk files. |
 | `w6_papermill_sklearn_report` | `w6` | Unmodified `papermill` running the official `scikit-learn 1.9.1` feature-selection notebook (`plot_select_from_model_diabetes.ipynb`). *(Pilot config ready; not part of the 336-run dataset below.)* | Caller outcome, confirmed overlap with pause, output notebook completeness, and expected feature names/scores. |
-
----
 
 ## Results in this repository
 
@@ -75,9 +62,7 @@ All raw traces (`summary.json`, `checkpoints.jsonl`, `issues.jsonl`, and `report
 | Phase 3 Isolated (`w5_isolated_wild`) | `w5` (1 VM, 0% IP drift) | `65s` | 5 | 5 | **5** (5/5 native, 0/15 host IP changes, `0/30` notifications) | [report](results/frankfurt_p3_w5_isolated_wild/report.md) · [json](results/frankfurt_p3_w5_isolated_wild/summary.json) |
 | **Total** (`111 / 111` clean controls) | `w1`–`w5` (8 variants) | — | **225** | **179** | **76** (45 native + 31 injector) | [`results/`](results/) |
 
-*Note on `local_docker`*: The repository also includes a `local_docker` backend (`configs/local_docker_calibration.yaml`). It exists only to test the harness itself—confirming zero false positives under healthy `docker pause` (`cgroup_freeze`) and verifying that silent RAM/stream loss is caught under disk-only recreate (`rootfs_recreate`). No Docker runs are included in the CubeSandbox results above.
-
----
+Note on `local_docker`: the repository also includes a `local_docker` backend (`configs/local_docker_calibration.yaml`). It is only for testing the harness itself. `cgroup_freeze` runs `docker pause` to check for false positives, and `rootfs_recreate` rebuilds the container from disk only to verify that silent RAM and stream loss get caught. No Docker runs are included in the CubeSandbox results above.
 
 ## Quick start
 
@@ -114,8 +99,6 @@ To run the full test suite including live Docker calibration (`tests/test_e2e_ca
   --trials 1 \
   --output-dir runs/w5_smoke
 ```
-
----
 
 ## Repository layout
 
